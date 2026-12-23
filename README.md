@@ -188,6 +188,8 @@ One MongoDB cluster, two databases:
 | `auth` | Better Auth users, sessions, accounts, verification records |
 | `SetSpace` | Studios, bookings, reviews, profiles, wishlists, notifications |
 
+The authentication API reuses one MongoDB client per Node.js runtime and shares its initial connection attempt across concurrent requests. Vercel can run multiple runtime instances, so the configured client pool limit applies per instance rather than across the deployment.
+
 The backend validates Better Auth sessions before processing protected operations.
 
 ## 📂 Project Structure

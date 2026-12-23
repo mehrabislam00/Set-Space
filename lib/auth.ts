@@ -2,6 +2,10 @@ import { betterAuth } from "better-auth"
 
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { MongoClient } from "mongodb"
+import {
+  connectMongoClient,
+  type MongoConnectionState,
+} from "@/lib/mongodb-connection"
 
 function getMongoUri() {
   const uri = process.env.BETTER_AUTH_MONGO_URI?.trim()
@@ -32,6 +36,7 @@ function getMongoUri() {
 
 declare global {
   var __setSpaceMongoClient: MongoClient | undefined
+  var __setSpaceMongoConnectionState: MongoConnectionState | undefined
 }
 
 const mongoUri = getMongoUri()
@@ -47,6 +52,13 @@ const client =
   })
 
 globalThis.__setSpaceMongoClient = client
+const connectionState = globalThis.__setSpaceMongoConnectionState ?? {}
+globalThis.__setSpaceMongoConnectionState = connectionState
+
+export function connectMongo() {
+  return connectMongoClient(client, connectionState)
+}
+
 const db = client.db("auth")
 
 const configuredBaseUrl = process.env.BETTER_AUTH_URL?.trim()

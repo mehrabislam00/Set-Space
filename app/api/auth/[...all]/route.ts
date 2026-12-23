@@ -1,4 +1,14 @@
-import { auth } from "@/lib/auth"; // path to your auth file
-import { toNextJsHandler } from "better-auth/next-js";
+import { auth, connectMongo } from "@/lib/auth"
+import { toNextJsHandler } from "better-auth/next-js"
 
-export const { POST, GET } = toNextJsHandler(auth);
+export const runtime = "nodejs"
+
+const handlers = toNextJsHandler(auth)
+
+async function handleAuthRequest(request: Request) {
+  await connectMongo()
+  return handlers.GET(request)
+}
+
+export const GET = handleAuthRequest
+export const POST = handleAuthRequest
